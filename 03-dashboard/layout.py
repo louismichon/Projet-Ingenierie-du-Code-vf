@@ -1,0 +1,25 @@
+import pandas as pd
+import streamlit as st
+from referentiels import noms_departements, nom_carburant, couleur_carburant
+
+def display_dashboard_title(carburant, departement, ville, automate, adresse, rayon):
+    """Affiche le titre du dashboard selon les filtres choisis"""
+    nom = f"<span style='color:{couleur_carburant(carburant)}'>{nom_carburant(carburant)}</span>" if carburant else "des carburants"
+    zone = f"{noms_departements[departement]} ({departement})" if departement else "France"
+    zone = ville if ville else zone
+    zone = f"à {rayon} km de {adresse['label']}" if adresse else zone
+    st.markdown(f"<h1>Prix {nom} · {zone}</h1>", unsafe_allow_html=True)
+    if automate: 
+        st.caption("Uniquement les stations avec automate 24h/24")
+
+def display_sidebar_info(df):
+    """Affiche la date des données et le nombre de stations"""
+    st.sidebar.divider()
+    st.sidebar.caption(f"Données du {pd.to_datetime(df['date'].iloc[0]):%d/%m/%Y}")
+    st.sidebar.caption(f"{len(df[['ville', 'adresse']].drop_duplicates())} stations")
+
+def check_data(df):
+    """Arrête si aucune donnée ne correspond aux filtres"""
+    if df.empty:
+        st.warning("Aucune station pour ces filtres")
+        st.stop()
