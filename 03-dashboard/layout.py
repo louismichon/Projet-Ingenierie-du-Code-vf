@@ -15,7 +15,7 @@ def display_dashboard_title(carburant, departement, ville, automate, adresse, ra
 def display_sidebar_info(df):
     """Affiche la date des données et le nombre de stations"""
     st.sidebar.divider()
-    st.sidebar.caption(f"Données du {pd.to_datetime(df['date'].iloc[0]):%d/%m/%Y}")
+    st.sidebar.caption(f"Prix mis à jour le {pd.to_datetime(df['date'].iloc[0]):%d/%m/%Y à %H:%M}")
     st.sidebar.caption(f"{len(df[['ville', 'adresse']].drop_duplicates())} stations")
 
 def check_data(df):

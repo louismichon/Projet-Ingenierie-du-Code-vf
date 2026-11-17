@@ -40,8 +40,8 @@ def compute_fuel_statistics(df):
     stats = pd.concat(resultats).round(3).reset_index().dropna(subset=["prix_moyen"])
     moyennes = stats.groupby(["departement", "carburant"])["prix_moyen"].mean()
     stats["moyenne_france_carburant"] = stats["carburant"].map(moyennes.groupby("carburant").mean())
-    stats["moyenne_france"] = moyennes.mean()
-    stats["date"] = date.today()
+    stats["moyenne_france"] = moyennes.mean() 
+    stats["date"] = pd.to_datetime(df[["gazole_maj", "sp95_maj", "sp98_maj", "e10_maj", "e85_maj", "gplc_maj"]].stack()).max().tz_localize(None)
     return stats
 
 def save_data(stats):
