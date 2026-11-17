@@ -4,14 +4,14 @@ import plotly.express as px
 import plotly.graph_objects as go
 from referentiels import nom_carburant, nom_departement, noms_departements, couleur_carburant
 
-def display_kpi_price(df, carburant, departement, ville, adresse, services):
+def display_kpi_price(df, carburant, region, departement, ville, adresse, services):
     """Affiche les KPI (prix moyen, prix minimum et prix maximum) selon les filtres"""
     moyenne_france = df["moyenne_france_carburant"].iloc[0] if carburant else df["moyenne_france"].iloc[0]
     station_k2 = df.nsmallest(1, "prix_min").iloc[0]
     station_k3 = df.nlargest(1, "prix_max").iloc[0]
     moyenne = df.groupby(["departement", "carburant"])["prix_moyen"].mean().mean()
     ecart = moyenne - moyenne_france
-    france = departement is None and ville is None and adresse is None and not services
+    france = region is None and departement is None and ville is None and adresse is None and not services
     trait = f"<div style='height:4px;background:{couleur_carburant(carburant)};border-radius:2px;margin-bottom:6px'></div>"
     if adresse is not None or ville is not None:
         titre_k2, titre_k3 = "Prix le plus bas", "Prix le plus haut"
@@ -48,7 +48,7 @@ def display_kpi_price(df, carburant, departement, ville, adresse, services):
         st.metric(titre_k3, f"{station_k3['prix_max']:.3f} €")
         st.caption(legende_k3)
 
-def display_charts_price(df, carburant, departement, ville, adresse):
+def display_charts_price(df, carburant, region, departement, ville, adresse):
     """Affiche les graphiques (classement des départements, des villes ou des stations) selon les filtres"""
     couleur_gauche = couleur_carburant(carburant) if carburant else "#2ecc71"
     couleur_droite = couleur_carburant(carburant) if carburant else "#e74c3c"
@@ -72,6 +72,13 @@ def display_charts_price(df, carburant, departement, ville, adresse):
         prix_stations = df.groupby(["ville", "adresse"])["prix_moyen"].mean().reset_index()
         classement = prix_stations.groupby("ville")["prix_moyen"].mean().reset_index()
         classement["nom"] = classement["ville"]
+    elif region is not None:
+        titre = f"Classement des départements · {region}"
+        titre_gauche = "Les 5 départements les moins chers en moyenne"
+        titre_droite = "Les 5 départements les plus chers en moyenne"
+        prix_carburants = df.groupby(["departement", "carburant"])["prix_moyen"].mean().reset_index()
+        classement = prix_carburants.groupby("departement")["prix_moyen"].mean().reset_index()
+        classement["nom"] = [nom_departement(code) for code in classement["departement"]]
     else:
         titre = "Classement des départements · France"
         titre_gauche = "Les 5 départements les moins chers en moyenne"
@@ -110,7 +117,7 @@ def display_charts_price(df, carburant, departement, ville, adresse):
                                    height=max(250, 42 * len(prix_droite))),
                                    key="graphique_droite")
 
-def display_map_price(df, departement, ville, adresse, rayon):
+def display_map_price(df, region, departement, ville, adresse, rayon):
     """Affiche la carte des stations (avec l'adresse et le rayon) selon les filtres"""
     stations = df.groupby(["ville", "adresse", "lat", "lon"])["prix_moyen"].mean().reset_index()
     stations = stations[stations["lat"].between(41, 52) & stations["lon"].between(-5.5, 10)]
@@ -133,6 +140,10 @@ def display_map_price(df, departement, ville, adresse, rayon):
         titre = f"Carte des stations · {noms_departements[departement]} ({departement})"
         zoom = 10 if etendue < 0.5 else 8.5 if etendue < 1.5 else 7
         taille_points = 15
+    elif region is not None:
+        titre = f"Carte des stations · {region}"
+        zoom = 8.5 if etendue < 1.5 else 7
+        taille_points = 6
     else:
         titre = "Carte des stations · France"
         zoom = 4.8

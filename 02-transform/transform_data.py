@@ -29,7 +29,7 @@ def compute_fuel_statistics(df):
     """Calcule les statistiques (prix moyen, prix minimum, prix maximum, moyenne France pour chaque carburant et moyenne France de tous les carburants)"""
     resultats = []
     for carburant in ["gazole", "sp95", "sp98", "e10", "e85", "gplc"]:
-        stats = df.groupby(["departement", "ville", "adresse", "services", "lat", "lon"], dropna=False, sort=False)[f"{carburant}_prix"].agg(prix_moyen="mean", prix_min="min", prix_max="max")
+        stats = df.groupby(["region", "departement", "ville", "adresse", "services", "lat", "lon"], dropna=False, sort=False)[f"{carburant}_prix"].agg(prix_moyen="mean", prix_min="min", prix_max="max")
         stats["carburant"] = carburant
         resultats.append(stats)
     stats = pd.concat(resultats).round(3).reset_index().dropna(subset=["prix_moyen"])

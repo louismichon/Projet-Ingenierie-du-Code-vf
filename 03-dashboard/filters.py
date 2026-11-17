@@ -10,6 +10,13 @@ def fuel_filter(df):
         df = df[df["carburant"] == carburant]
     return df, carburant
 
+def region_filter(df):
+    """Affiche le filtre de la région et l'applique aux données"""
+    region = st.sidebar.selectbox("Région", sorted(df["region"].dropna().unique()), index=None, placeholder="Toutes les régions", key="region")
+    if region is not None:
+        df = df[df["region"] == region]
+    return df, region
+
 def department_filter(df):
     """Affiche le filtre du département et l'applique aux données"""
     departement = st.sidebar.selectbox("Département", sorted(df["departement"].unique()), index=None, format_func=nom_departement, placeholder="Tous les départements", key="departement")
@@ -69,5 +76,5 @@ def radius_filter(df, adresse):
 
 def reset_filter():
     """Affiche le filtre de réinitialisation et l'applique aux filtres"""
-    valeurs_de_depart = {"carburant": None, "departement": None, "ville": None, "adresse": None, "rayon": 10, "services": []}
+    valeurs_de_depart = {"carburant": None, "region": None, "departement": None, "ville": None, "adresse": None, "rayon": 10, "services": []}
     st.sidebar.button("Réinitialiser les filtres", on_click=st.session_state.update, args=(valeurs_de_depart,))

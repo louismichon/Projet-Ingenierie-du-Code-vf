@@ -2,10 +2,11 @@ import pandas as pd
 import streamlit as st
 from referentiels import noms_departements, nom_carburant, couleur_carburant, nom_service
 
-def display_dashboard_title(carburant, departement, ville, services, adresse, rayon):
+def display_dashboard_title(carburant, region, departement, ville, services, adresse, rayon):
     """Affiche le titre du dashboard selon les filtres choisis"""
     nom = f"<span style='color:{couleur_carburant(carburant)}'>{nom_carburant(carburant)}</span>" if carburant else "des carburants"
-    zone = f"{noms_departements[departement]} ({departement})" if departement else "France"
+    zone = region if region else "France"
+    zone = f"{noms_departements[departement]} ({departement})" if departement else zone
     zone = ville if ville else zone
     zone = f"à {rayon} km de {adresse['label']}" if adresse else zone
     st.markdown(f"<h1>Prix {nom} · {zone}</h1>", unsafe_allow_html=True)
