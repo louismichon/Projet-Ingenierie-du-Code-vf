@@ -21,10 +21,14 @@ def display_kpi_price(df, carburant, region, departement, ville, adresse, servic
         titre_k2, titre_k3 = "Prix le plus bas", "Prix le plus haut"
         legende_k2 = station_k2["ville"]
         legende_k3 = station_k3["ville"]
-    else:
+    elif region is not None:
         titre_k2, titre_k3 = "Prix le plus bas", "Prix le plus haut"
         legende_k2 = nom_departement(station_k2["departement"])
         legende_k3 = nom_departement(station_k3["departement"])
+    else:
+        titre_k2, titre_k3 = "Prix le plus bas", "Prix le plus haut"
+        legende_k2 = f"{station_k2['region']}"
+        legende_k3 = f"{station_k3['region']}"
     if "distance" in df.columns:
         legende_k2 += f" · à {station_k2['distance']:.1f} km"
         legende_k3 += f" · à {station_k3['distance']:.1f} km"
@@ -49,7 +53,7 @@ def display_kpi_price(df, carburant, region, departement, ville, adresse, servic
         st.caption(legende_k3)
 
 def display_charts_price(df, carburant, region, departement, ville, adresse):
-    """Affiche les graphiques (classement des départements, des villes ou des stations) selon les filtres"""
+    """Affiche les graphiques (classement des régions, des départements, des villes ou des stations) selon les filtres"""
     couleur_gauche = couleur_carburant(carburant) if carburant else "#2ecc71"
     couleur_droite = couleur_carburant(carburant) if carburant else "#e74c3c"
     titre_axe = "Prix (€/L)" if (ville is not None or adresse is not None) and carburant is not None else "Prix moyen (€/L)"
@@ -80,12 +84,12 @@ def display_charts_price(df, carburant, region, departement, ville, adresse):
         classement = prix_carburants.groupby("departement")["prix_moyen"].mean().reset_index()
         classement["nom"] = [nom_departement(code) for code in classement["departement"]]
     else:
-        titre = "Classement des départements · France"
-        titre_gauche = "Les 5 départements les moins chers en moyenne"
-        titre_droite = "Les 5 départements les plus chers en moyenne"
-        prix_carburants = df.groupby(["departement", "carburant"])["prix_moyen"].mean().reset_index()
-        classement = prix_carburants.groupby("departement")["prix_moyen"].mean().reset_index()
-        classement["nom"] = [nom_departement(code) for code in classement["departement"]]
+        titre = "Classement des régions · France"
+        titre_gauche = "Les 5 régions les moins chères en moyenne"
+        titre_droite = "Les 5 régions les plus chères en moyenne"
+        prix_carburants = df.groupby(["region", "departement", "carburant"])["prix_moyen"].mean().reset_index()
+        classement = prix_carburants.groupby("region")["prix_moyen"].mean().reset_index()
+        classement["nom"] = classement["region"]
     st.subheader(titre)
     if len(classement) <= 10:
         prix_unique = classement.sort_values("prix_moyen", ascending=False)
