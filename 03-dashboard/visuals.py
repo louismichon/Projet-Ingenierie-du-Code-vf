@@ -123,7 +123,9 @@ def display_charts_price(df, carburant, region, departement, ville, adresse):
 
 def display_map_price(df, region, departement, ville, adresse, rayon):
     """Affiche la carte des stations (avec l'adresse et le rayon) selon les filtres"""
-    stations = df.groupby(["ville", "adresse", "lat", "lon"])["prix_moyen"].mean().reset_index()
+    infos = df.assign(carburants=df["carburant"].map(nom_carburant) + " : " + df["prix_moyen"].map(lambda prix: f"{prix:.3f} €"))
+    colonnes_station = ["ville", "adresse", "lat", "lon", "distance"] if "distance" in df.columns else ["ville", "adresse", "lat", "lon"]
+    stations = infos.groupby(colonnes_station).agg(prix_moyen=("prix_moyen", "mean"), carburants=("carburants", "<br>".join)).reset_index()
     stations = stations[stations["lat"].between(41, 52) & stations["lon"].between(-5.5, 10)]
     stations["taille"] = stations["prix_moyen"] - stations["prix_moyen"].min() + 0.02
     centre = {"lat": stations["lat"].median(), "lon": stations["lon"].median()}
@@ -152,12 +154,14 @@ def display_map_price(df, region, departement, ville, adresse, rayon):
         titre = "Carte des stations · France"
         zoom = 4.8
         taille_points = 6
+    survol = {"ville": True, "carburants": True, "prix_moyen": False, "taille": False, "lat": False, "lon": False}
+    if adresse is not None:
+        survol["distance"] = ":.1f"
     st.subheader(titre)
     carte = px.scatter_map(stations, lat="lat", lon="lon", color="prix_moyen", size="taille",
                            size_max=taille_points, color_continuous_scale="RdYlGn_r",
-                           hover_name="adresse",
-                           hover_data={"ville": True, "prix_moyen": ":.3f", "taille": False, "lat": False, "lon": False},
-                           labels={"prix_moyen": "Prix (€/L)", "ville": "Ville"},
+                           hover_name="adresse", hover_data=survol,
+                           labels={"prix_moyen": "Prix (€/L)", "ville": "Ville", "carburants": "Prix", "distance": "Distance (km)"},
                            center=centre, zoom=zoom, height=650, map_style="carto-positron")
     if adresse is not None:
         angles = np.linspace(0, 2 * np.pi, 72)
