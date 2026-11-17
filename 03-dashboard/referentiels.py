@@ -43,6 +43,20 @@ noms_departements = {
     "93": "Seine-Saint-Denis", "94": "Val-de-Marne", "95": "Val-d'Oise",
 }
 
+noms_services = {
+    "Automate CB 24/24": "Automate CB 24/24",
+    "Boutique alimentaire": "Boutique alimentaire",
+    "Bornes électriques": "Bornes électriques",
+    "DAB (Distributeur automatique de billets)": "Distributeur automatique de billets",
+    "Lavage automatique": "Lavage automatique",
+    "Lavage manuel": "Lavage manuel",
+    "Relais colis": "Relais colis",
+    "Restauration sur place": "Restauration sur place",
+    "Station de gonflage": "Station de gonflage",
+    "Toilettes publiques": "Toilettes publiques",
+    "Wifi": "Wifi",
+}
+
 def nom_carburant(code):
     """Donne le nom d'un carburant à partir de son code"""
     return noms_carburants.get(code, code)
@@ -54,3 +68,7 @@ def couleur_carburant(code):
 def nom_departement(code):
     """Donne le code et le nom d'un département"""
     return f"{code} - {noms_departements.get(code, 'Inconnu')}"
+
+def nom_service(service):
+    """Donne le nom affiché d'un service"""
+    return noms_services.get(service, service)

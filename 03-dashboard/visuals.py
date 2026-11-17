@@ -4,14 +4,14 @@ import plotly.express as px
 import plotly.graph_objects as go
 from referentiels import nom_carburant, nom_departement, noms_departements, couleur_carburant
 
-def display_kpi_price(df, carburant, departement, ville, adresse, automate):
+def display_kpi_price(df, carburant, departement, ville, adresse, services):
     """Affiche les KPI (prix moyen, prix minimum et prix maximum) selon les filtres"""
     moyenne_france = df["moyenne_france_carburant"].iloc[0] if carburant else df["moyenne_france"].iloc[0]
     station_k2 = df.nsmallest(1, "prix_min").iloc[0]
     station_k3 = df.nlargest(1, "prix_max").iloc[0]
     moyenne = df.groupby(["departement", "carburant"])["prix_moyen"].mean().mean()
     ecart = moyenne - moyenne_france
-    france = departement is None and ville is None and adresse is None and not automate
+    france = departement is None and ville is None and adresse is None and not services
     trait = f"<div style='height:4px;background:{couleur_carburant(carburant)};border-radius:2px;margin-bottom:6px'></div>"
     if adresse is not None or ville is not None:
         titre_k2, titre_k3 = "Prix le plus bas", "Prix le plus haut"

@@ -1,7 +1,7 @@
 import streamlit as st
 import requests
 import numpy as np
-from referentiels import noms_carburants, nom_carburant, nom_departement
+from referentiels import noms_carburants, nom_carburant, nom_departement, noms_services, nom_service
 
 def fuel_filter(df):
     """Affiche le filtre du carburant et l'applique aux données"""
@@ -25,12 +25,12 @@ def city_filter(df):
         df = df[villes == ville]
     return df, ville
 
-def automate_filter(df):
-    """Affiche le filtre des automates 24h/24 et l'applique aux données"""
-    automate = st.sidebar.toggle("Automates 24h/24 uniquement", key="automate")
-    if automate: 
-        df = df[df["automate_24"]]
-    return df, automate
+def services_filter(df):
+    """Affiche le filtre des services et l'applique aux données"""
+    services = st.sidebar.multiselect("Services", list(noms_services), format_func=nom_service, placeholder="Tous les services", key="services")
+    for service in services:
+        df = df[df["services"].str.contains(service, regex=False, na=False)]
+    return df, services
 
 @st.cache_data
 def get_address_position(adresse):
@@ -69,5 +69,5 @@ def radius_filter(df, adresse):
 
 def reset_filter():
     """Affiche le filtre de réinitialisation et l'applique aux filtres"""
-    valeurs_de_depart = {"carburant": None, "departement": None, "ville": None, "adresse": None, "rayon": 10, "automate": False}
+    valeurs_de_depart = {"carburant": None, "departement": None, "ville": None, "adresse": None, "rayon": 10, "services": []}
     st.sidebar.button("Réinitialiser les filtres", on_click=st.session_state.update, args=(valeurs_de_depart,))

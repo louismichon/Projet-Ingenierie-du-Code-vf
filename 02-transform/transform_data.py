@@ -18,11 +18,6 @@ def add_department(df):
     df["departement"] = df["cp"].str[:2]
     return df
 
-def add_automate(df):
-    """Ajoute les stations qui ont un automate 24h/24"""
-    df["automate_24"] = df["horaires_automate_24_24"].astype(str).str.strip().str.lower().isin(["oui", "true", "1"])
-    return df
-
 def add_coordinates(df):
     """Ajoute la latitude et la longitude de chaque station"""
     coordonnees = df["geom"].str.split(",", expand=True)
@@ -34,7 +29,7 @@ def compute_fuel_statistics(df):
     """Calcule les statistiques (prix moyen, prix minimum, prix maximum, moyenne France pour chaque carburant et moyenne France de tous les carburants)"""
     resultats = []
     for carburant in ["gazole", "sp95", "sp98", "e10", "e85", "gplc"]:
-        stats = df.groupby(["departement", "ville", "adresse", "automate_24", "lat", "lon"], dropna=False, sort=False)[f"{carburant}_prix"].agg(prix_moyen="mean", prix_min="min", prix_max="max")
+        stats = df.groupby(["departement", "ville", "adresse", "services", "lat", "lon"], dropna=False, sort=False)[f"{carburant}_prix"].agg(prix_moyen="mean", prix_min="min", prix_max="max")
         stats["carburant"] = carburant
         resultats.append(stats)
     stats = pd.concat(resultats).round(3).reset_index().dropna(subset=["prix_moyen"])
@@ -55,7 +50,6 @@ def transform_data():
     df = load_data()
     df = clean_addresses(df)
     df = add_department(df)
-    df = add_automate(df)
     df = add_coordinates(df)
     stats = compute_fuel_statistics(df)
     save_data(stats)
