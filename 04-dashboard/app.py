@@ -2,7 +2,7 @@ import streamlit as st
 from data import load_data
 from filters import fuel_filter, region_filter, department_filter, city_filter, services_filter, address_filter, radius_filter, reset_filter
 from layout import display_dashboard_title, display_sidebar_info, check_data
-from visuals import display_kpi_price, display_charts_price, display_map_price
+from visuals import display_kpi_price, display_charts_price, display_map_price, display_itinerary_price
 
 def run_dashboard():
     """Lance le dashboard"""
@@ -23,6 +23,7 @@ def run_dashboard():
     display_kpi_price(df, carburant, region, departement, ville, adresse, services)
     display_charts_price(df, carburant, region, departement, ville, adresse)
     display_map_price(df, region, departement, ville, adresse, rayon)
+    display_itinerary_price(df, ville, adresse)
 
 if __name__ == "__main__":
     run_dashboard()

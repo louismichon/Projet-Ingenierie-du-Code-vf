@@ -127,6 +127,9 @@ def display_map_price(df, region, departement, ville, adresse, rayon):
     colonnes_station = ["ville", "adresse", "lat", "lon", "distance"] if "distance" in df.columns else ["ville", "adresse", "lat", "lon"]
     stations = infos.groupby(colonnes_station).agg(prix_moyen=("prix_moyen", "mean"), carburants=("carburants", "<br>".join)).reset_index()
     stations = stations[stations["lat"].between(41, 52) & stations["lon"].between(-5.5, 10)]
+    stations["infos"] = "Ville : " + stations["ville"] + "<br>" + stations["carburants"]
+    if "distance" in stations.columns:
+        stations["infos"] += "<br>Distance : " + stations["distance"].round(1).astype(str) + " km"
     stations["taille"] = stations["prix_moyen"] - stations["prix_moyen"].min() + 0.02
     centre = {"lat": stations["lat"].median(), "lon": stations["lon"].median()}
     etendue = max(stations["lat"].max() - stations["lat"].min(), stations["lon"].max() - stations["lon"].min())
@@ -154,15 +157,13 @@ def display_map_price(df, region, departement, ville, adresse, rayon):
         titre = "Carte des stations · France"
         zoom = 4.8
         taille_points = 6
-    survol = {"ville": True, "carburants": True, "prix_moyen": False, "taille": False, "lat": False, "lon": False}
-    if adresse is not None:
-        survol["distance"] = ":.1f"
     st.subheader(titre)
     carte = px.scatter_map(stations, lat="lat", lon="lon", color="prix_moyen", size="taille",
                            size_max=taille_points, color_continuous_scale="RdYlGn_r",
-                           hover_name="adresse", hover_data=survol,
-                           labels={"prix_moyen": "Prix (€/L)", "ville": "Ville", "carburants": "Prix", "distance": "Distance (km)"},
+                           hover_name="adresse", custom_data=["infos"],
+                           labels={"prix_moyen": "Prix (€/L)"},
                            center=centre, zoom=zoom, height=650, map_style="carto-positron")
+    carte.update_traces(hovertemplate="<b>%{hovertext}</b><br><br>%{customdata[0]}<extra></extra>")
     if adresse is not None:
         angles = np.linspace(0, 2 * np.pi, 72)
         cercle_lat = adresse["lat"] + rayon / 111.32 * np.sin(angles)
@@ -175,3 +176,24 @@ def display_map_price(df, region, departement, ville, adresse, rayon):
                                       hovertext=[f"Mon adresse : {adresse['label']}"],
                                       hoverinfo="text", showlegend=False))
     st.plotly_chart(carte, key="carte_stations")
+
+def display_itinerary_price(df, ville, adresse):
+    """Affiche les 5 stations les moins chères avec un lien pour s'y rendre selon les filtres"""
+    if adresse is not None:
+        titre = "Itinéraires vers les stations autour de toi"
+        prix_stations = df.groupby(["adresse", "ville", "lat", "lon", "distance"])["prix_moyen"].mean().reset_index()
+    elif ville is not None:
+        titre = f"Itinéraires vers les stations · {ville}"
+        prix_stations = df.groupby(["adresse", "ville", "lat", "lon"])["prix_moyen"].mean().reset_index()
+    else:
+        return
+    stations = prix_stations.nsmallest(5, "prix_moyen")
+    stations["lien"] = "https://www.google.com/maps/dir/?api=1&destination=" + stations["lat"].astype(str) + "," + stations["lon"].astype(str)
+    st.subheader(titre)
+    colonnes = st.columns(5)
+    for numero, station in enumerate(stations.to_dict("records")):
+        with colonnes[numero].container(border=True, height=260):
+            st.markdown(f"#### {station['prix_moyen']:.3f} €")
+            st.link_button("Y aller", station["lien"])
+            st.markdown(f"**{station['adresse']}**")
+            st.caption(f"{station['ville']} · {station['distance']:.1f} km" if adresse is not None else station["ville"])
