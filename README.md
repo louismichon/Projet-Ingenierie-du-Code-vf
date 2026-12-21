@@ -96,25 +96,25 @@ Les prix proviennent de l'API open data [Prix des carburants en France – Flux 
 
 ```
 ├── 01-extract/
-│   └── extract_data.sh        # Extraction des données
+│   └── extract_data.sh        
 ├── 02-clean/
-│   └── clean_data.py          # Nettoyage des données
+│   └── clean_data.py          
 ├── 03-transform/
-│   └── transform_data.py      # Transformation des données
+│   └── transform_data.py      
 ├── 04-dashboard/
-│   ├── app.py                 # Lancement du dashboard
-│   ├── data.py                # Chargement des données
-│   ├── filters.py             # Filtres
-│   ├── layout.py              # Titre et informations
-│   ├── visuals.py             # Indicateurs, graphiques, carte, itinéraires
-│   └── referentiels.py        # Carburants, départements, services
-├── data/                      # Données créées au lancement (raw, clean, processed)
-├── Dockerfile                 # Construction de l'image
-├── docker-compose.yml         # Lancement du conteneur
-├── run.sh                     # Lancement de l'application
-├── stop.sh                    # Arrêt de l'application
-├── pyproject.toml             # Bibliothèques Python
-└── uv.lock                    # Versions exactes des bibliothèques
+│   ├── app.py                 
+│   ├── data.py                
+│   ├── filters.py             
+│   ├── layout.py              
+│   ├── visuals.py             
+│   └── referentiels.py        
+├── data/                      
+├── Dockerfile                 
+├── docker-compose.yml         
+├── run.sh                     
+├── stop.sh                    
+├── pyproject.toml             
+└── uv.lock                    
 ```
 
 <br>
