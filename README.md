@@ -63,7 +63,7 @@ Ouvre Google Maps vers les 5 stations les moins chères de la zone.
 ### Démarrer l'application
 
 ```sh
-git clone https://github.com/<pseudo>/Projet-Ingenierie-du-Code-vf.git && cd Projet-Ingenierie-du-Code-vf && bash run.sh
+git clone https://github.com/louismichon/Projet-Ingenierie-du-Code-vf.git && cd Projet-Ingenierie-du-Code-vf && bash run.sh
 ```
 
 ### Arrêter l'application
