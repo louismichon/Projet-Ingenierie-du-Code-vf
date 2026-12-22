@@ -2,8 +2,7 @@
 
 ## 01 · Objectif du projet
 
-Les prix des carburants varient beaucoup d'une station à l'autre, et d'une région à l'autre.  Plein Malin aide les automobilistes à comparer rapidement les prix des carburants et à faire le plein au meilleur prix. Il récupère les prix en temps réel depuis une API open data, les nettoie, les transforme, puis les affiche dans un dashboard interactif.
-
+Les prix des carburants varient beaucoup d'une station à l'autre, et d'une région à l'autre.  Plein Malin aide les automobilistes à comparer rapidement les prix des carburants et à faire le plein au meilleur prix. Il récupère les prix en temps réel depuis une API open data, les nettoie, les transforme, puis les affiche dans un dashboard interactif. Le projet est présenté en détail dans le [dossier d'investissement](docs/Plein_Malin_Dossier_Investissement_Michon_Muhammad_vf.pdf).
 </details>
 
 ## 02 · Fonctionnalités du projet
@@ -123,6 +122,6 @@ Les prix proviennent de l'API open data [Prix des carburants en France – Flux 
 
 <div align="center">
 
-**Louis MICHON** · **Bilal MUHAMMAD**
+**Louis MICHON** · **Balal MUHAMMAD**
 
 </div>
