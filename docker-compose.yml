@@ -5,3 +5,12 @@ services:
     ports:
       - "8501:8501"
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 3s
+      retries: 100
+    volumes:
+      - donnees:/app/data
+
+volumes:
+  donnees:

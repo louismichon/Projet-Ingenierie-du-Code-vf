@@ -9,4 +9,4 @@ COPY . .
 RUN sed -i 's/\r$//' 01-extract/extract_data.sh
 ENV PATH="/app/.venv/bin:$PATH"
 EXPOSE 8501
-CMD ["sh", "-c", "sh 01-extract/extract_data.sh && python 02-clean/clean_data.py && python 03-transform/transform_data.py && streamlit run 04-dashboard/app.py --server.address=0.0.0.0 --server.port=8501"]
+CMD ["sh", "-c", "{ sh 01-extract/extract_data.sh && python 02-clean/clean_data.py && python 03-transform/transform_data.py; } || { echo 'Mise à jour impossible, utilisation des dernières données' && ls data/processed/*.csv; } && streamlit run 04-dashboard/app.py --server.address=0.0.0.0 --server.port=8501"]
