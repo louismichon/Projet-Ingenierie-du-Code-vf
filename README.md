@@ -79,7 +79,7 @@ cd projet-dashboard-ingenierie-du-code
 ./stop.sh
 ```
 
-Après le démarrage, attendez quelques minutes, le temps que Docker construise l'image et récupère les prix du jour, puis ouvrez **http://localhost:8501**.
+Au premier démarrage, attendez quelques minutes, le temps que Docker construise l'image et récupère les prix du jour. Le navigateur s'ouvre ensuite tout seul sur **http://localhost:8501**.
 
 ## 04 · Fonctionnement du projet
 
