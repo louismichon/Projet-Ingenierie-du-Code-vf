@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 set -e
 
 URL="http://localhost:8501"
@@ -9,15 +9,16 @@ if ! command -v docker > /dev/null; then
 fi
 
 if ! docker info > /dev/null 2>&1; then
-    echo "Docker n'est pas démarré : ouvrez Docker Desktop, puis relancez ./run.sh"
+    echo "Docker n'est pas démarré : ouvrez Docker Desktop, puis relancez : bash run.sh"
     exit 1
 fi
 
 echo "Démarrage en cours, le navigateur s'ouvrira tout seul (quelques minutes la première fois)"
 
 # --wait : attend que le dashboard réponde (voir healthcheck dans docker-compose.yml)
-if ! docker compose up -d --build --wait; then
-    echo "Le démarrage a échoué, voir le détail avec : docker compose logs"
+if ! docker compose build --quiet || ! docker compose up -d --wait; then
+    echo "Le démarrage a échoué, voici le détail :"
+    docker compose logs --tail 40
     exit 1
 fi
 
@@ -34,4 +35,4 @@ else
     echo "Ouvrez cette adresse dans votre navigateur"
 fi
 
-echo "Pour arrêter l'application : ./stop.sh"
+echo "Pour arrêter l'application : bash stop.sh"

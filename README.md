@@ -60,23 +60,16 @@ Ouvre Google Maps vers les 5 stations les moins chères de la zone.
 | 🍎 macOS | [Docker Desktop](https://www.docker.com/products/docker-desktop/) | Terminal |
 | 🐧 Linux | [Docker Engine](https://docs.docker.com/engine/install/) | Terminal |
 
-### Récupérer l'application
-
-```sh
-git clone https://github.com/<pseudo>/projet-dashboard-ingenierie-du-code.git
-cd projet-dashboard-ingenierie-du-code
-```
-
 ### Démarrer l'application
 
 ```sh
-./run.sh
+git clone https://github.com/<pseudo>/projet-dashboard-ingenierie-du-code.git && cd projet-dashboard-ingenierie-du-code && bash run.sh
 ```
 
 ### Arrêter l'application
 
 ```sh
-./stop.sh
+bash stop.sh
 ```
 
 Au premier démarrage, attendez quelques minutes, le temps que Docker construise l'image et récupère les prix du jour. Le navigateur s'ouvre ensuite tout seul sur **http://localhost:8501**.
